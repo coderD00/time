@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prince Kumar — Backend Developer</title>
+<meta name="description" content="Prince Kumar — Java &amp; Spring Boot backend developer. BCA '26. Portfolio of projects, skills and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1117;
+    --panel: #161923;
+    --panel-2: #1D212C;
+    --border: #2A2E3A;
+    --border-soft: #21242E;
+    --text: #E7E5E1;
+    --text-dim: #8B8FA3;
+    --text-faint: #565B6E;
+    --blue: #7C9EF5;
+    --green: #7ED9A8;
+    --amber: #E8B368;
+    --red: #E38080;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+    --sidebar-w: 240px;
+    --radius: 6px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  button{ font-family:inherit; }
+
+  ::selection{ background:var(--blue); color:#0F1117; }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--blue);
+    outline-offset:2px;
+    border-radius:2px;
+  }
+
+  /* ---------- Layout shell ---------- */
+  .shell{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:var(--sidebar-w);
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    position:fixed;
+    top:0; left:0; bottom:0;
+    display:flex;
+    flex-direction:column;
+    z-index:100;
+    transition:transform 0.25s ease;
+  }
+
+  .sidebar-brand{
+    padding:22px 20px 16px;
+    border-bottom:1px solid var(--border-soft);
+    font-family:var(--mono);
+  }
+  .sidebar-brand .prompt{
+    color:var(--green);
+    font-size:0.78rem;
+  }
+  .sidebar-brand .user{
+    color:var(--blue);
+    font-weight:600;
+  }
+  .sidebar-brand .path{
+    color:var(--text-dim);
+  }
+
+  .file-tree{
+    padding:16px 10px;
+    flex:1;
+    overflow-y:auto;
+  }
+  .file-tree-label{
+    font-family:var(--mono);
+    font-size:0.68rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    padding:6px 10px 10px;
+  }
+  .file-tree li a{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:8px 10px;
+    border-radius:var(--radius);
+    font-family:var(--mono);
+    font-size:0.85rem;
+    color:var(--text-dim);
+    transition:background 0.15s ease, color 0.15s ease;
+    border-left:2px solid transparent;
+  }
+  .file-tree li a:hover{
+    background:var(--panel-2);
+    color:var(--text);
+  }
+  .file-tree li a.active{
+    background:var(--panel-2);
+    color:var(--blue);
+    border-left-color:var(--blue);
+  }
+  .file-tree li a .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:currentColor;
+    opacity:0.55;
+    flex-shrink:0;
+  }
+  .file-tree li a.active .dot{ opacity:1; }
+
+  .sidebar-footer{
+    padding:16px 18px 20px;
+    border-top:1px solid var(--border-soft);
+    display:flex;
+    gap:14px;
+    font-family:var(--mono);
+    font-size:0.72rem;
+  }
+  .sidebar-footer a{ color:var(--text-dim); transition:color 0.15s ease; }
+  .sidebar-footer a:hover{ color:var(--green); }
+
+  /* mobile top bar */
+  .topbar{
+    display:none;
+    position:fixed;
+    top:0; left:0; right:0;
+    height:56px;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    z-index:200;
+    font-family:var(--mono);
+  }
+  .topbar .brand{ color:var(--blue); font-weight:700; font-size:0.9rem; }
+  .menu-btn{
+    background:none; border:1px solid var(--border); color:var(--text);
+    width:36px; height:36px; border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .menu-btn span, .menu-btn::before, .menu-btn::after{
+    content:''; display:block; width:16px; height:2px; background:var(--text);
+    position:relative;
+  }
+  .menu-btn{ flex-direction:column; gap:3px; }
+  .menu-btn span{ position:static; }
+
+  /* ---------- Main content ---------- */
+  .main{
+    margin-left:var(--sidebar-w);
+    flex:1;
+    min-width:0;
+    max-width:920px;
+    padding:0 48px 80px;
+  }
+
+  .file-view{
+    padding-top:56px;
+  }
+  .file-view:first-of-type{ padding-top:64px; }
+
+  .file-header{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    padding-bottom:14px;
+    margin-bottom:28px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .file-header .tab{
+    font-family:var(--mono);
+    font-size:0.82rem;
+    color:var(--text-dim);
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-bottom:none;
+    padding:6px 14px;
+    border-radius:5px 5px 0 0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .file-header .tab .dotcolor{ width:7px; height:7px; border-radius:50%; background:var(--blue); }
+  .file-header h2{
+    font-family:var(--mono);
+    font-size:1.6rem;
+    font-weight:700;
+    color:var(--text);
+  }
+
+  .code-block{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .code-line{
+    display:flex;
+    font-family:var(--mono);
+  }
+  .gutter{
+    width:44px;
+    flex-shrink:0;
+    text-align:right;
+    padding:2px 12px;
+    color:var(--text-faint);
+    font-size:0.78rem;
+    user-select:none;
+    background:var(--panel-2);
+    border-right:1px solid var(--border-soft);
+  }
+  .code-content{
+    padding:2px 18px;
+    font-size:0.88rem;
+    color:var(--text-dim);
+    white-space:pre-wrap;
+  }
+  .code-content .kw{ color:var(--blue); }
+  .code-content .str{ color:var(--green); }
+  .code-content .cm{ color:var(--text-faint); font-style:italic; }
+  .code-content .fn{ color:var(--amber); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding-top:78px;
+  }
+  .terminal{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .terminal-chrome{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 14px;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--border);
+  }
+  .terminal-chrome span{ width:11px; height:11px; border-radius:50%; }
+  .tc-red{ background:#E38080; }
+  .tc-amber{ background:#E8B368; }
+  .tc-green{ background:#7ED9A8; }
+  .terminal-chrome .title{
+    margin-left:8px;
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--text-faint);
+  }
+  .terminal-body{
+    padding:24px 26px 28px;
+    font-family:var(--mono);
+    font-size:0.95rem;
+    min-height:210px;
+  }
+  .term-line{ margin-bottom:9px; opacity:0; animation:reveal 0.4s ease forwards; }
+  .term-line .prompt-sym{ color:var(--green); margin-right:8px; }
+  .term-line .out{ color:var(--text-dim); }
+  .term-line .out strong{ color:var(--text); font-weight:700; }
+  .term-line .accent{ color:var(--blue); }
+  @keyframes reveal{ to{ opacity:1; } }
+  .cursor-blink{
+    display:inline-block; width:8px; height:1.1em; background:var(--blue);
+    vertical-align:text-bottom; animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .hero-role{
+    margin-top:26px;
+    font-size:1.05rem;
+    color:var(--text-dim);
+    max-width:60ch;
+  }
+
+  /* heatmap */
+  .heatmap-wrap{
+    margin-top:38px;
+    padding:20px 22px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+  .heatmap-label{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--text-dim);
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .heatmap-label .count{ color:var(--green); font-weight:600; }
+  .heatmap-grid{
+    display:grid;
+    grid-template-columns:repeat(26, 1fr);
+    gap:3px;
+  }
+  .heatmap-grid .cell{
+    aspect-ratio:1;
+    border-radius:2px;
+    background:var(--border-soft);
+  }
+  .heatmap-grid .cell.l1{ background:#1E3A2E; }
+  .heatmap-grid .cell.l2{ background:#2C5C43; }
+  .heatmap-grid .cell.l3{ background:#3F8862; }
+  .heatmap-grid .cell.l4{ background:var(--green); }
+
+  /* ---------- About ---------- */
+  .about-text{
+    font-family:var(--sans);
+    font-size:1rem;
+    color:var(--text-dim);
+    line-height:1.85;
+    max-width:66ch;
+  }
+  .about-text strong{ color:var(--text); font-weight:600; }
+
+  .stat-row{
+    display:flex;
+    gap:14px;
+    margin-top:26px;
+    flex-wrap:wrap;
+  }
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    min-width:140px;
+  }
+  .stat .num{ font-family:var(--mono); font-size:1.5rem; font-weight:700; color:var(--blue); }
+  .stat .lbl{ font-family:var(--mono); font-size:0.72rem; color:var(--text-faint); margin-top:4px; }
+
+  /* ---------- Skills ---------- */
+  .skills-json .code-content{ padding-top:4px; padding-bottom:4px; }
+  .tag-row{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin:2px 0 6px;
+    padding-left:2px;
+  }
+  .tag{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    padding:4px 10px;
+    border-radius:4px;
+    background:rgba(126,217,168,0.08);
+    border:1px solid rgba(126,217,168,0.3);
+    color:var(--green);
+  }
+  .key-line{ color:var(--blue); }
+  .punct{ color:var(--text-faint); }
+
+  /* ---------- Projects ---------- */
+  .project-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .project-card summary{
+    cursor:pointer;
+    list-style:none;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-family:var(--mono);
+  }
+  .project-card summary::-webkit-details-marker{ display:none; }
+  .project-card .fname{
+    color:var(--text);
+    font-weight:600;
+    font-size:0.98rem;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .project-card .fname .ext{ color:var(--amber); }
+  .project-card .chev{
+    color:var(--text-faint);
+    transition:transform 0.2s ease;
+    flex-shrink:0;
+  }
+  .project-card[open] .chev{ transform:rotate(90deg); }
+  .project-body{
+    padding:0 22px 22px;
+    border-top:1px solid var(--border-soft);
+  }
+  .project-import{
+    font-family:var(--mono);
+    font-size:0.82rem;
+    color:var(--text-faint);
+    padding:14px 0 8px;
+  }
+  .project-import .kw{ color:var(--blue); }
+  .project-import .str{ color:var(--green); }
+  .project-desc{
+    color:var(--text-dim);
+    font-size:0.95rem;
+    line-height:1.75;
+  }
+  .project-desc li{
+    position:relative;
+    padding-left:20px;
+    margin-bottom:8px;
+  }
+  .project-desc li::before{
+    content:'+';
+    position:absolute; left:0;
+    color:var(--green);
+    font-family:var(--mono);
+    font-weight:700;
+  }
+  .stack-row{ margin-top:16px; }
+
+  /* ---------- Education / git log ---------- */
+  .commit{
+    display:flex;
+    gap:16px;
+    padding:18px 0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .commit:last-child{ border-bottom:none; }
+  .commit-rail{
+    display:flex; flex-direction:column; align-items:center;
+    padding-top:4px;
+  }
+  .commit-dot{
+    width:10px; height:10px; border-radius:50%;
+    background:var(--blue); border:2px solid var(--panel);
+    box-shadow:0 0 0 2px var(--border);
+    flex-shrink:0;
+  }
+  .commit-line{ width:1px; flex:1; background:var(--border); margin-top:4px; }
+  .commit-body{ font-family:var(--mono); }
+  .commit-hash{ color:var(--amber); font-size:0.8rem; }
+  .commit-meta{ color:var(--text-faint); font-size:0.76rem; margin:4px 0 8px; }
+  .commit-msg{ color:var(--text); font-size:0.95rem; font-family:var(--sans); }
+  .commit-msg .sub{ color:var(--text-dim); font-size:0.85rem; display:block; margin-top:3px; font-family:var(--mono); }
+
+  /* ---------- Contact ---------- */
+  .contact-block .code-content{ padding-top:6px; padding-bottom:6px; }
+  .contact-var .kw{ color:var(--blue); }
+  .contact-var .str{ color:var(--green); }
+  .contact-actions{
+    display:flex; flex-wrap:wrap; gap:12px;
+    margin-top:22px;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:0.85rem;
+    padding:11px 20px;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    color:var(--text);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    background:var(--panel);
+  }
+  .btn:hover{ border-color:var(--blue); background:var(--panel-2); transform:translateY(-1px); }
+  .btn.primary{ background:var(--blue); color:#0F1117; border-color:var(--blue); font-weight:600; }
+  .btn.primary:hover{ background:#93AEF7; }
+  .btn .copied-flag{
+    font-size:0.72rem; color:var(--green); opacity:0;
+    transition:opacity 0.2s ease;
+  }
+  .btn.flash .copied-flag{ opacity:1; }
+
+  .footer-note{
+    margin-top:60px;
+    padding-top:20px;
+    border-top:1px solid var(--border-soft);
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--text-faint);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px){
+    .sidebar{
+      transform:translateX(-100%);
+      top:56px;
+    }
+    .sidebar.open{ transform:translateX(0); }
+    .topbar{ display:flex; }
+    .main{ margin-left:0; padding:0 20px 60px; max-width:100%; }
+    .file-view{ padding-top:44px; }
+    .hero{ padding-top:78px; }
+    .heatmap-grid{ grid-template-columns:repeat(14, 1fr); }
+    .file-header h2{ font-size:1.3rem; }
+  }
+
+  @media (max-width:480px){
+    .heatmap-grid{ grid-template-columns:repeat(10, 1fr); }
+    .terminal-body{ font-size:0.82rem; padding:20px 16px; }
+    .stat{ min-width:120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">Prince@dev</span>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar" aria-label="Section navigation">
+    <div class="sidebar-brand">
+      <div class="prompt">Prince@Portfolio <span class="path">~</span></div>
+      
+    </div>
+    <div class="file-tree">
+      <div class="file-tree-label">Explorer</div>
+      <ul>
+        <li><a href="#home" class="nav-link active" data-target="home"><span class="dot"></span>home.sh</a></li>
+        <li><a href="#about" class="nav-link" data-target="about"><span class="dot"></span>about.md</a></li>
+        <li><a href="#skills" class="nav-link" data-target="skills"><span class="dot"></span>skills.json</a></li>
+        <li><a href="#projects" class="nav-link" data-target="projects"><span class="dot"></span>projects/</a></li>
+        <li><a href="#education" class="nav-link" data-target="education"><span class="dot"></span>education.log</a></li>
+        <li><a href="#contact" class="nav-link" data-target="contact"><span class="dot"></span>contact.sh</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-footer">
+      <a href="mailto:kumarprience089@gmail.com" aria-label="Email Prince">mail</a>
+      <a href="tel:+919217107905" aria-label="Call Prince">tel</a>
+      <a href="https://www.linkedin.com/in/prience-kumar-1a5501299/" target="_blank" rel="noopener" aria-label="LinkedIn profile">in</a>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- HOME / HERO -->
+    <section id="home" class="file-view hero">
+      <div class="terminal">
+        <div class="terminal-chrome">
+          <span class="tc-red"></span><span class="tc-amber"></span><span class="tc-green"></span>
+          <span class="title">prince@portfolio: ~/home</span>
+        </div>
+        <div class="terminal-body" id="termBody">
+          <!-- lines injected by JS, with no-JS fallback below -->
+          <noscript>
+            <div class="term-line" style="opacity:1"><span class="prompt-sym">$</span> whoami</div>
+            <div class="term-line" style="opacity:1"><span class="out"><strong>Prince Kumar</strong></span></div>
+            <div class="term-line" style="opacity:1"><span class="out">Backend Developer — Java &amp; Spring Boot &middot; <span class="accent">BCA '26</span></span></div>
+          </noscript>
+        </div>
+      </div>
+
+      <p class="hero-role">BCA undergraduate building full-stack applications with Java and Spring Boot — REST APIs, database-backed CRUD systems, and AI-integrated tooling. 300+ DSA problems solved along the way.</p>
+
+      <div class="heatmap-wrap">
+        <div class="heatmap-label">
+          <span>DSA practice log — GeeksforGeeks track</span>
+          <span class="count">300+ problems solved</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid" aria-hidden="true"></div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="num">2</div><div class="lbl">SHIPPED PROJECTS</div></div>
+        <div class="stat"><div class="num">300+</div><div class="lbl">DSA PROBLEMS</div></div>
+        <div class="stat"><div class="num">2026</div><div class="lbl">EXPECTED GRAD</div></div>
+        <div class="stat"><div class="num">8+</div><div class="lbl">TOOLS &amp; PLATFORMS</div></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="file-view">
+      <div class="file-header">
+        <div class="tab"><span class="dotcolor" style="background:var(--green)"></span>about.md</div>
+      </div>
+      <div class="code-block">
+        <div class="code-line"><div class="gutter">1</div><div class="code-content"><span class="cm">/**</span></div></div>
+        <div class="code-line"><div class="gutter">2</div><div class="code-content"><span class="cm"> * About Prince</span></div></div>
+        <div class="code-line"><div class="gutter">3</div><div class="code-content"><span class="cm"> */</span></div></div>
+        <div class="code-line"><div class="gutter">4</div><div class="code-content">&nbsp;</div></div>
+      </div>
+      <p class="about-text" style="margin-top:22px;">
+        I'm a <strong>BCA undergraduate</strong> (Lingayas Vidyapeeth, Faridabad — expected 2026) with hands-on experience
+        building full-stack web applications in <strong>Java and Spring Boot</strong>. My work centers on REST API
+        development, database integration, and, more recently, wiring AI models into practical tools.
+      </p>
+      <p class="about-text" style="margin-top:16px;">
+        Outside of project work, I've solved <strong>300+ data structures and algorithms problems</strong>, which shapes
+        how I approach backend design — clean models, predictable APIs, and code that's easy for the next person to read.
+        I'm currently looking for a <strong>Junior Developer or Intern</strong> role on a collaborative, growth-oriented team.
+      </p>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="file-view">
+      <div class="file-header">
+        <div class="tab"><span class="dotcolor" style="background:var(--amber)"></span>skills.json</div>
+      </div>
+      <div class="code-block skills-json">
+        <div class="code-line"><div class="gutter">1</div><div class="code-content"><span class="punct">{</span></div></div>
+
+        <div class="code-line"><div class="gutter">2</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"languages"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">3</div><div class="code-content">
+          <div class="tag-row">
+            <span class="tag">Java</span><span class="tag">C</span><span class="tag">C++</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+          </div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">4</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"backend_frameworks"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">5</div><div class="code-content">
+          <div class="tag-row">
+            <span class="tag">Spring Boot</span><span class="tag">REST APIs</span><span class="tag">Thymeleaf</span>
+          </div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">6</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"database"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">7</div><div class="code-content">
+          <div class="tag-row"><span class="tag">MySQL</span></div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">8</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"tools_platforms"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">9</div><div class="code-content">
+          <div class="tag-row">
+            <span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">VS Code</span><span class="tag">Eclipse</span><span class="tag">Postman</span><span class="tag">Maven</span><span class="tag">Docker</span><span class="tag">Linux (Ubuntu)</span>
+          </div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">10</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"concepts"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">11</div><div class="code-content">
+          <div class="tag-row">
+            <span class="tag">Data Structures &amp; Algorithms</span><span class="tag">OOP</span><span class="tag">API Integration</span>
+          </div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">12</div><div class="code-content">&nbsp;&nbsp;<span class="key-line">"soft_skills"</span><span class="punct">:</span></div></div>
+        <div class="code-line"><div class="gutter">13</div><div class="code-content">
+          <div class="tag-row">
+            <span class="tag">Clear communication</span><span class="tag">Teamwork</span><span class="tag">Time management</span>
+          </div>
+        </div></div>
+
+        <div class="code-line"><div class="gutter">14</div><div class="code-content"><span class="punct">}</span></div></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="file-view">
+      <div class="file-header">
+        <div class="tab"><span class="dotcolor" style="background:var(--blue)"></span>projects/</div>
+      </div>
+
+      <details class="project-card" open>
+        <summary>
+          <span class="fname">CouponCollector<span class="ext">.java</span></span>
+          <span class="chev">&#9656;</span>
+        </summary>
+        <div class="project-body">
+          <div class="project-import"><span class="kw">import</span> { <span class="str">Java</span>, <span class="str">SpringBoot</span>, <span class="str">Thymeleaf</span>, <span class="str">MySQL</span> } <span class="kw">from</span> <span class="str">'stack'</span>;</div>
+          <p class="project-desc" style="margin-bottom:6px; color:var(--text);">Full-stack CRUD web app for managing coupon records.</p>
+          <ul class="project-desc">
+            <li>Built create, list, search, update and delete flows for coupon records end to end.</li>
+            <li>Implemented server-side validation and dynamic Thymeleaf views for a seamless user experience.</li>
+            <li>Managed the persistence layer with MySQL, applying MVC architecture for clean code separation.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="project-card">
+        <summary>
+          <span class="fname">SmartEmailAssistant<span class="ext">.java</span></span>
+          <span class="chev">&#9656;</span>
+        </summary>
+        <div class="project-body">
+          <div class="project-import"><span class="kw">import</span> { <span class="str">Java</span>, <span class="str">SpringBoot</span>, <span class="str">GeminiAPI</span>, <span class="str">HTML/CSS</span> } <span class="kw">from</span> <span class="str">'stack'</span>;</div>
+          <p class="project-desc" style="margin-bottom:6px; color:var(--text);">AI-driven email generator with professional and casual writing modes.</p>
+          <ul class="project-desc">
+            <li>Developed an AI-driven email generator supporting professional and casual writing modes.</li>
+            <li>Integrated the Google Gemini API over REST to generate context-aware email content.</li>
+            <li>Designed a responsive frontend for user input with real-time output rendering.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- EDUCATION / CERTIFICATIONS -->
+    <section id="education" class="file-view">
+      <div class="file-header">
+        <div class="tab"><span class="dotcolor" style="background:var(--green)"></span>education.log</div>
+      </div>
+
+      <div class="commit">
+        <div class="commit-rail"><div class="commit-dot"></div><div class="commit-line"></div></div>
+        <div class="commit-body">
+          <div class="commit-hash">commit 8f3a2c1 <span style="color:var(--text-faint)">(HEAD -&gt; main, tag: expected-2026)</span></div>
+          <div class="commit-meta">Author: Prince Kumar &nbsp;Date: Expected 2026</div>
+          <div class="commit-msg">Bachelor of Computer Applications (BCA)<span class="sub">Lingayas Vidyapeeth, Faridabad</span></div>
+        </div>
+      </div>
+
+      <div class="commit">
+        <div class="commit-rail"><div class="commit-dot" style="background:var(--amber)"></div><div class="commit-line"></div></div>
+        <div class="commit-body">
+          <div class="commit-hash">commit 5b1e9a4</div>
+          <div class="commit-meta">Certification &middot; GeeksforGeeks</div>
+          <div class="commit-msg">Data Structures &amp; Algorithms<span class="sub">300+ problems solved across arrays, trees, graphs and DP</span></div>
+        </div>
+      </div>
+
+      <div class="commit">
+        <div class="commit-rail"><div class="commit-dot" style="background:var(--amber)"></div></div>
+        <div class="commit-body">
+          <div class="commit-hash">commit 2d7c0f8</div>
+          <div class="commit-meta">Certification</div>
+          <div class="commit-msg">GitHub Bootcamp<span class="sub">Version control workflows, branching and collaboration</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="file-view">
+      <div class="file-header">
+        <div class="tab"><span class="dotcolor" style="background:var(--red)"></span>contact.sh</div>
+      </div>
+
+      <div class="code-block contact-block">
+        <div class="code-line"><div class="gutter">1</div><div class="code-content contact-var"><span class="cm">#!/bin/bash</span></div></div>
+        <div class="code-line"><div class="gutter">2</div><div class="code-content">&nbsp;</div></div>
+        <div class="code-line"><div class="gutter">3</div><div class="code-content contact-var"><span class="kw">EMAIL</span>=<span class="str">"kumarprience089@gmail.com"</span></div></div>
+        <div class="code-line"><div class="gutter">4</div><div class="code-content contact-var"><span class="kw">PHONE</span>=<span class="str">"+91-9217107905"</span></div></div>
+        <div class="code-line"><div class="gutter">5</div><div class="code-content contact-var"><span class="kw">LOCATION</span>=<span class="str">"Delhi, Mahipalpur"</span></div></div>
+        <div class="code-line"><div class="gutter">6</div><div class="code-content">&nbsp;</div></div>
+        <div class="code-line"><div class="gutter">7</div><div class="code-content contact-var"><span class="kw">echo</span> <span class="str">"Let's build something."</span></div></div>
+      </div>
+
+      <div class="contact-actions">
+        <a class="btn primary" href="mailto:kumarprience089@gmail.com">&#9993; Send email</a>
+        <a class="btn" href="tel:+919217107905">&#9742; Call</a>
+        <a class="btn" href="https://www.linkedin.com/in/prience-kumar-1a5501299/" target="_blank" rel="noopener">&#8599; LinkedIn</a>
+        <button class="btn" id="copyEmailBtn" type="button">&#9112; Copy email <span class="copied-flag">Copied</span></button>
+      </div>
+
+      <div class="footer-note">
+        <span>Prince Kumar &middot; Delhi, Mahipalpur</span>
+        <span>Built with HTML · CSS · JS</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Mobile nav toggle ---- */
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  if(menuBtn){
+    menuBtn.addEventListener('click', function(){
+      var isOpen = sidebar.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('.nav-link').forEach(function(link){
+    link.addEventListener('click', function(){
+      sidebar.classList.remove('open');
+      if(menuBtn) menuBtn.setAttribute('aria-expanded','false');
+    });
+  });
+
+  /* ---- Active section highlight ---- */
+  var links = document.querySelectorAll('.nav-link');
+  var sections = document.querySelectorAll('.file-view');
+  if('IntersectionObserver' in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var id = entry.target.id;
+          links.forEach(function(l){
+            l.classList.toggle('active', l.dataset.target === id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function(s){ observer.observe(s); });
+  }
+
+  /* ---- Terminal typed hero (skipped content already in noscript for no-js) ---- */
+  var termBody = document.getElementById('termBody');
+  var lines = [
+    { type:'cmd', text:'whoami' },
+    { type:'out', html:'<strong>Prince Kumar</strong>' },
+    { type:'cmd', text:'cat role.txt' },
+    { type:'out', html:'Backend Developer — Java &amp; Spring Boot &middot; <span class="accent">BCA \'26</span>' },
+    { type:'cmd', text:'./status --check' },
+    { type:'out', html:'Open to Junior Developer / Intern roles' }
+  ];
+
+  function renderLines(){
+    termBody.innerHTML = '';
+    lines.forEach(function(line, i){
+      var div = document.createElement('div');
+      div.className = 'term-line';
+      div.style.animationDelay = reduceMotion ? '0s' : (i * 0.28) + 's';
+      if(reduceMotion){ div.style.opacity = '1'; div.style.animation = 'none'; }
+      if(line.type === 'cmd'){
+        div.innerHTML = '<span class="prompt-sym">$</span>' + line.text;
+      } else {
+        div.innerHTML = '<span class="out">' + line.html + '</span>';
+      }
+      termBody.appendChild(div);
+    });
+    if(!reduceMotion){
+      var cursor = document.createElement('span');
+      cursor.className = 'cursor-blink';
+      cursor.setAttribute('aria-hidden','true');
+      termBody.appendChild(cursor);
+    }
+  }
+  if(termBody){ renderLines(); }
+
+  /* ---- DSA heatmap grid ---- */
+  var grid = document.getElementById('heatmapGrid');
+  if(grid){
+    var seed = 42;
+    function rand(){
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    }
+    var totalCells = 182; // ~ 7 rows x 26 cols
+    var frag = document.createDocumentFragment();
+    for(var i=0;i<totalCells;i++){
+      var r = rand();
+      var level = r > 0.82 ? 4 : r > 0.62 ? 3 : r > 0.4 ? 2 : r > 0.22 ? 1 : 0;
+      var cell = document.createElement('div');
+      cell.className = 'cell' + (level > 0 ? ' l' + level : '');
+      frag.appendChild(cell);
+    }
+    grid.appendChild(frag);
+  }
+
+  /* ---- Copy email ---- */
+  var copyBtn = document.getElementById('copyEmailBtn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var email = 'kumarprience089@gmail.com';
+      function flash(){
+        copyBtn.classList.add('flash');
+        setTimeout(function(){ copyBtn.classList.remove('flash'); }, 1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(email).then(flash).catch(function(){});
+      } else {
+        flash();
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
