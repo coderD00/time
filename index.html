@@ -11,6 +11,11 @@
         margin:0;
         padding:0;
       }
+      body{
+        background-image: url(image.png);
+        background-size: cover;
+
+      }
         h1 {
             color: #961b1b;
         }
@@ -20,8 +25,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 15px 50px;
+      padding: 15px 50px 0 50px;
       border-radius: 5px;
+      opacity: 0.9;
     }
         
     .nav-links {
@@ -41,6 +47,61 @@
       color: #00bcd4;
     }
 
+    .menu-btn {
+        padding: 5px;
+            margin-top: -10px; /* Adjust based on navbar height */
+            margin-left: -25px;
+            margin-right: -10px;
+            border: 1px solid #817e7e; 
+            border-radius: 10px;
+            justify-content: center;
+            align-items: center;
+            background-color: #918c8c;
+            opacity: 0.9;
+    }
+.sidebar {
+    width: 250px;
+    height: 100%;
+    background: #222;
+    position: fixed;
+    top: 0;
+    left: -250px;
+    transition: 0.3s;
+    padding: 20px;
+    border-radius: 0 10px 10px 0;
+}
+
+.sidebar.active {
+    left: 0;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    width: 45px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    border-radius: 50px;
+    background-color: #444;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 15px 20px;
+    border-radius: 20px;
+}
+
+.sidebar a:hover {
+    background: #444;
+}
+
+
         .content {
             padding: 2rem;
             margin-top: 60px; /* Adjust based on navbar height */
@@ -51,6 +112,8 @@
             justify-content: center;
             align-items: center;
             background-color: #f4f4f4;
+            opacity: 0.9;
+            
         }
         .content h1 {
             color: #ad8484;
@@ -79,7 +142,13 @@
             justify-content: center;
             align-items: center;
             background-color: #f4f4f4;
+            opacity: 0.9;
         }   
+        #about:hover{
+            display: block;
+            background-color: #ddddf5;
+            opacity: 0.9;
+        }
         #about h2 {
             color: #ad8484;
         }
@@ -94,6 +163,7 @@
             justify-content: center;
             align-items: center;
             background-color: #f4f4f4;
+            opacity: 0.9;
         }
         #projects h2 {
             color: #80a851;
@@ -134,7 +204,21 @@
             font-size: 30px;
             justify-content: center;
         }
-        
+
+        .game-dev {
+            text-align: center;
+            margin: 20px 50px 20px 50px;
+            background-color: #d2e9ec;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        img {
+            display: block;
+            margin: 10px auto;
+            width: 200px;
+            height: 100px;
+            border-radius: 10px;
+        }
 
         #skills {
             padding: 2rem;
@@ -146,6 +230,7 @@
             justify-content: center;
             align-items: center;
             background-color: #f4f4f4;
+            opacity: 0.9;
         }
         #skills h2 {
             color: #80a851;
@@ -184,6 +269,17 @@
 <body>
     <header class="header">
     <nav class="navbar">
+         <button class="menu-btn" onclick="openMenu()">☰ Menu</button>
+
+<div id="sidebar" class="sidebar">
+    <button class="close-btn" onclick="closeMenu()">×</button>
+
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+</div>
         <h2>Portfolio</h2>
 
         <ul class="nav-links">
@@ -195,8 +291,11 @@
             <li><a href="#contact">Contact</a></li>            
            
         </ul>
+        
     </nav>
     </header>
+
+   
 
     <div class="content">
     <h1>Prince Kumar</h1>
@@ -237,5 +336,22 @@
             </ul>
         </section>
     </div>
+    <div class="game-dev">
+        <h3>In future i want learn game development</h3>
+        <p>I am storing materials for game development. </p>
+        <img src="New Piskel-20260728-230631.gif" alt="sword" style="width: 200px; height: 200px;">
+    </div>
+
+    <script>
+        function openMenu() {
+    document.getElementById("sidebar").classList.add("active");
+}
+
+function closeMenu() {
+    document.getElementById("sidebar").classList.remove("active");
+}
+
+
+    </script>
 </body>
 </html>
